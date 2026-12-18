@@ -12,3 +12,33 @@
 .recordGroup button:disabled{color:#365747;background:#dfebe3;cursor:default}
 .listing{padding:12px}.listing strong{font-size:16px}.listing summary{font-size:12px}
 .checks{margin:8px 0;border-block:1px solid #dce5df}.checks small{padding-bottom:10px}
+.legend{flex-wrap:wrap;max-width:calc(100% - 28px);padding:5px}
+#baseLayers,#activeLayers{display:flex;gap:3px;flex-wrap:wrap}
+#activeLayers{width:100%;max-height:82px;overflow:auto}
+#activeLayers:empty{display:none}
+.legend i,.ecoRow i{width:11px;height:11px;display:inline-block;flex:none;border-radius:3px;margin-right:6px}
+.legend button[data-layer]{text-align:left}
+.legend [aria-pressed=false],.ecoRow[aria-pressed=false] span{color:#58655f}
+.legend [aria-pressed=false] i,.ecoRow[aria-pressed=false] i{background:transparent!important;border:1px solid #879790}
+#layersBtn{background:#104d40;color:white}
+#activeLayers button{background:#eff4ef;padding:5px 8px;font-size:12px}
+#layerMenu{position:absolute;bottom:calc(100% + 7px);left:0;width:min(346px,100%);padding:12px;background:white;border-radius:12px;box-shadow:0 3px 20px #14332c30;max-height:calc(100dvh - 310px);overflow:auto;overscroll-behavior:contain}
+#layerMenu .heading{margin:0 4px 6px}
+#choices button{width:100%;display:block;border-radius:6px;padding:8px;color:#153d34}
+#choices [aria-pressed=true],.ecoRow[aria-pressed=true]{background:#e9f4ef}
+#choices [aria-pressed=true]::before{content:'✓';float:right}
+#choices small{margin:2px 0 0 17px;font-weight:400;font-size:11px}
+.ecoCard{border:1px solid #d5e3db;border-radius:12px;padding:12px;margin-top:10px}
+.ecoHeading{font-weight:700;font-size:16px;margin-bottom:8px}
+.ecoRow{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;border:0;font-size:13px;padding:8px 6px;margin:4px 0;text-align:left}
+.ecoRow b{white-space:nowrap}
+.ecoCard small{margin:6px 2px 9px;line-height:1.4}
+.ecoCard small:last-child{margin-bottom:0}
+.treeSplit{display:flex;justify-content:space-between;padding:4px 6px 10px;gap:6px;font-size:12px;color:#50675d}
+.treeSplit b{display:block;color:#153d34;font-size:14px}
+.ecoCard summary{cursor:pointer;color:#13634d;font-weight:600;font-size:13px;padding:6px 0}
+@media(max-width:940px){.legend{left:6px;max-width:calc(100% - 12px);gap:2px}.legend button{font-size:11px;padding:6px 4px}.legend i{margin-right:3px;width:9px;height:9px}#baseLayers{gap:1px}}
+@media(max-width:800px){#layerMenu{max-height:calc((100dvh - 52px)*.46 - 76px);padding:7px}#activeLayers{max-height:34px;flex-wrap:nowrap;overflow-x:auto}#activeLayers button{white-space:nowrap}.legend{bottom:20px}#choices button{font-size:13px}}
+
+#layerMenu{width:min(346px,calc(100vw - 420px))}
+@media(max-width:800px){#layerMenu{width:min(346px,calc(100vw - 26px));max-height:calc((100dvh - 52px)*.46 - 80px)}}
