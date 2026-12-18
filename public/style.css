@@ -2,3 +2,13 @@
 @media(max-width:800px){header{height:52px;padding:0 8px}.brand{font-size:16px}.brand svg{width:24px}.region,#help{display:none}header button{font-size:12px;padding:6px}main{height:calc(100dvh - 52px);display:flex;flex-direction:column-reverse}section{height:46%;flex:none}aside{flex:1}#finder{height:auto}#list{overflow:visible}.switch,.legend{left:6px}.switch{top:6px}.legend{bottom:17px}.switch button,.legend button{font-size:11px;padding:6px}.leaflet-control-attribution{font-size:9px!important}.filters{padding:10px}.result{padding:10px}#extra{max-height:none}}
 
 .result strong{font-size:14px}.result b{display:block;max-width:54%;overflow-wrap:anywhere}.stats{gap:6px}.stats b{font-size:16px}#historical strong{display:block;overflow-wrap:anywhere}#historical small{margin-top:10px}.result small{clear:both}#list{min-height:160px}#detail .box b{font-size:18px}
+
+#research,.listing,#related{overflow-wrap:anywhere}
+#research summary,#related summary{cursor:pointer;color:#126650;font-weight:600;padding:8px 0}
+#research a{display:block;padding:4px 0}
+.recordGroup,.listing{margin:10px 0;background:#f1f6f4;padding:6px 12px;border-radius:10px}
+.recordGroup[open]{max-height:290px;overflow:auto}
+.recordGroup button{display:block;text-align:left;width:100%;font-size:13px;margin:6px 0}
+.recordGroup button:disabled{color:#365747;background:#dfebe3;cursor:default}
+.listing{padding:12px}.listing strong{font-size:16px}.listing summary{font-size:12px}
+.checks{margin:8px 0;border-block:1px solid #dce5df}.checks small{padding-bottom:10px}

@@ -93,13 +93,16 @@ async function ownership(d){
  const request=lookup=new AbortController(),timer=setTimeout(()=>request.abort(),10000);
  const box=$('historical');
  try{
-  const params=new URLSearchParams({objectIds:d[19],outFields:'OBJECTID_1,Owner,Full_Stree,Municipali,PropCode',returnGeometry:'false',f:'json'});
+  const params=new URLSearchParams({objectIds:d[19],outFields:'OBJECTID_1,Owner,Full_Stree,StreetName,StreetType,StreetDir,Municipali,PropCode',returnGeometry:'false',f:'json'});
   const response=await fetch('https://services1.arcgis.com/d0ZCwU7eGKVeNiEE/ArcGIS/rest/services/Parcels_Cityview/FeatureServer/0/query?'+params,{signal:request.signal,cache:'no-store',referrerPolicy:'no-referrer'});
   const a=(await response.json()).features?.[0]?.attributes;
   if(!a||Number(a.OBJECTID_1)!==d[19])throw Error();
   if(current!==d||lookup!==request)return;
   box.replaceChildren();
-  for(const [key,v] of [['Recorded owner',a.Owner],['Property address',a.Full_Stree],['Municipality',a.Municipali],['Property code',a.PropCode]]){
+  const parts=[a.Full_Stree,a.StreetName,a.StreetType,a.StreetDir].map(x=>String(x||'').trim());
+  const address=parts.filter(Boolean).join(' ');
+  publicSearch(a,d,parts[1]&&/^[1-9]/.test(parts[0])?address:'');
+  for(const [key,v] of [['Recorded owner',a.Owner],['Property address',address],['Municipality',a.Municipali],['Property code',a.PropCode]]){
    const label=document.createElement('small'),val=document.createElement('strong');label.textContent=key;val.textContent=String(v??'').trim()||'Not listed';box.append(label,val)
   }
  }catch{if(current===d&&lookup===request)box.textContent='Assessment unavailable. Use the source link below.'}
@@ -114,11 +117,11 @@ function select(d){
  $('detail').innerHTML='<div class="pair"><button id="back">← Results</button><button id="save">'+(lead?'★ Remove parcel':'☆ Save parcel')+'</button></div><h2>'+d[1]+'</h2>M'+d[0]+' · '+owners[d[2]]+' · 2020 estimate'+
  '<div class="box"><b>'+ac(d[21])+' wetland acres</b> of '+num(d[18])+' ac<br>'+d[3]+' · '+(d[15]?'Provincial significance flagged':'Provincial status unconfirmed')+'</div>'+
  '<h3>Ownership & location</h3><div class=box><strong>NPCA assessment · February 2020</strong><div id=historical>'+(d[19]?'Loading assessment…':'No unique assessment match.')+'</div><small>Historical record, not verified current title. Names may be abbreviated.</small></div>'+(d[19]?'<a target="_blank" rel="noopener" href="https://services1.arcgis.com/d0ZCwU7eGKVeNiEE/ArcGIS/rest/services/Parcels_Cityview/FeatureServer/0/query?objectIds='+d[19]+'&outFields=OBJECTID_1%2COwner%2CFull_Stree%2CMunicipali%2CPropCode&returnGeometry=false&f=html">Open NPCA record #'+d[19]+' ↗</a><br>':'Source ID ambiguous. Verify spatially.<br>')+
- '<a target="_blank" rel="noopener" href="https://www.onland.ca/ui/">Verify title via OnLand ↗</a><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Parcel pin · '+lat+', '+lon+' ↗</a><small>Reference point only. Verify access and permission.</small>'+
- '<div id="notes"></div><h3>Parcel ecology</h3><small>Estimates for the whole property</small>'+row('Tree cover',d[7]+'%')+row('Deciduous cover',d[8]+'%')+row('Cropland',d[9]+'%')+row('Drainage',dr[d[11]])+row('Elevation',d[12]+' m')+row('Median slope',d[13]+'%')+row('Seasonal water · 2021',d[14]+'%')+row('Parcel edge to road',d[10]+' m')+
+ '<div id="related"></div><a target="_blank" rel="noopener" href="https://www.onland.ca/ui/">Verify title via OnLand ↗</a><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Parcel pin · '+lat+', '+lon+' ↗</a><small>Reference point only. Verify access and permission.</small>'+
+ '<div id="research"></div><div id="notes"></div><h3>Parcel ecology</h3><small>Estimates for the whole property</small>'+row('Tree cover',d[7]+'%')+row('Deciduous cover',d[8]+'%')+row('Cropland',d[9]+'%')+row('Drainage',dr[d[11]])+row('Elevation',d[12]+' m')+row('Median slope',d[13]+'%')+row('Seasonal water · 2021',d[14]+'%')+row('Parcel edge to road',d[10]+' m')+
  '<p><a href="https://npca.ca/services/permits" target="_blank" rel="noopener">Check NPCA restrictions ↗</a></p>';
  $('save').onclick=()=>{if(leads[d[0]]){if(leads[d[0]].note&&!confirm('Remove this lead and its notes?'))return;delete leads[d[0]]}else leads[d[0]]={stage:'Research',note:''};persist();notes(d)};
- $('back').onclick=back;notes(d);ownership(d);if(map.getZoom()<14||!map.getBounds().contains(d.box))fit([d]);redraw();$('help').textContent='M'+d[0]+' · Selected parcel outlined in red';
+ $('back').onclick=back;notes(d);showResearch(d);ownership(d);if(map.getZoom()<14||!map.getBounds().contains(d.box))fit([d]);redraw();$('help').textContent='M'+d[0]+' · Selected parcel outlined in red';
 }
 function notes(d){let l=leads[d[0]];$('save').textContent=l?'★ Remove parcel':'☆ Save parcel';$('notes').innerHTML=l?'<h3>Parcel notes · saved locally</h3><select id="stage"><option>Research</option><option>Verify title</option><option>Contacted</option><option>Visit planned</option><option>Passed</option></select><textarea id="note" placeholder="Access, contact, next steps…" rows="3"></textarea>':'';if(l){$('stage').value=l.stage;$('note').value=l.note;$('stage').onchange=$('note').oninput=()=>{l.stage=$('stage').value;l.note=$('note').value;persist()}}}
 function back(){lookup?.abort();current=null;$('finder').hidden=false;$('detail').hidden=true;$('help').textContent='Click a parcel or select a result to inspect it.';if(prev)map.setView(prev[0],prev[1],{animate:false});apply(false);$('list').scrollTop=prev?.[2]||0}
@@ -145,11 +148,12 @@ $('chips').onclick=e=>{if(e.target.dataset.min!=null){$('min').value=e.target.da
 $('finder').oninput=e=>{if(e.target.matches('input,select'))apply(e.target.id==='town')};
 $('info').onclick=()=>$('about').showModal();$('close').onclick=()=>$('about').close();
 document.onkeydown=e=>{if(e.key==='Escape'&&current&&!$('about').open)back()};
-$('export').onclick=()=>{let rows=[['Map ID','Municipality','Ownership estimate 2020','NPCA ID','Wetland type','Wetland acres','Parcel acres','Elevation m','Seasonal water %','Trees %','Deciduous %','Crop %','Road gap m','Drainage','Slope %','Provincial flag','Reference latitude','Reference longitude','Stage','Notes'],...matches.map(d=>['M'+d[0],d[1],owners[d[2]],d[19],d[3],d[21],d[18],d[12],d[14],d[7],d[8],d[9],d[10],dr[d[11]],d[13],d[15],d[17],d[16],leads[d[0]]?.stage,leads[d[0]]?.note])];let a=document.createElement('a');a.download='niagara-wetland-parcels.csv';a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(v=>'"'+(typeof v==='string'&&/^\s*[=+@-]/.test(v)?"'":"")+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('export').onclick=()=>{let rows=[['Map ID','Municipality','Ownership estimate 2020','NPCA ID','Wetland type','Wetland acres','Parcel acres','Elevation m','Seasonal water %','Trees %','Deciduous %','Crop %','Road gap m','Drainage','Slope %','Provincial flag','Reference latitude','Reference longitude','Stage','Notes','2020 property code','Historical farm use','Same recorded name parcel IDs','Group wetland ac without overlaps','First business match (unverified)','Listing category','Match evidence','Listed business address','Listed phone','Listed email','Website or profile','Source','Source URL','Overture ID'],...matches.map(d=>['M'+d[0],d[1],owners[d[2]],d[19],d[3],d[21],d[18],d[12],d[14],d[7],d[8],d[9],d[10],dr[d[11]],d[13],d[15],d[17],d[16],leads[d[0]]?.stage,leads[d[0]]?.note,...exportResearch(d)])];let a=document.createElement('a');a.download='niagara-wetland-parcels.csv';a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(v=>'"'+(typeof v==='string'&&/^\s*[=+@-]/.test(v)?"'":"")+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 async function init(){
  let [data,municipal,...parts]=await Promise.all([window.records,window.towns,...Array.from({length:7},(_,i)=>window['geo'+i])].map(unpack)),shapes=parts.flat();
  for(let [n,r] of municipal)L.polygon(rings(r),{color:'#456157',weight:1,dashArray:'5 5',fill:false,interactive:false}).addTo(map);
  all=data.map((d,i)=>{d.geo=shapes[i].slice(0,2).map(rings);d.box=L.latLngBounds(d.geo[0].flat());return d}).filter(d=>d.box.isValid());
+ indexParcels(all);
  for(let [k,i] of [['town',1],['type',3]])for(let v of [...new Set(all.map(d=>d[i]))].sort())$(k).add(new Option(v,v));
  reset()
 }
